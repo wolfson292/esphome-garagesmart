@@ -1,0 +1,75 @@
+# Two myLIFTERs in a locked group (e.g. the Garage Smart Multi-Bike XL Lifter).
+# For a single lifter, remove everything marked "lifter 2".
+esphome:
+  name: bike-lift
+  friendly_name: Bike Lift
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+logger:
+api:
+ota:
+  - platform: esphome
+
+external_components:
+  - source: github://wolfson292/esphome-garagesmart
+    components: [mylifter]
+
+esp32_ble_tracker:
+
+ble_client:
+  - id: lifter1
+    mac_address: "AA:BB:CC:DD:EE:01"   # shown at the bottom of the app's Device Control screen
+    auto_connect: false
+  - id: lifter2                        # lifter 2
+    mac_address: "AA:BB:CC:DD:EE:02"
+    auto_connect: false
+
+mylifter:
+  lifters:
+    - ble_client_id: lifter1
+      # passkey: !secret lifter1_passkey   # optional; otherwise use the Pair button
+    - ble_client_id: lifter2           # lifter 2
+
+button:
+  - platform: mylifter
+    raise: {name: "Raise"}
+    lower: {name: "Lower"}
+    stop: {name: "Stop"}
+    jog_up: {name: "Jog Up"}
+    jog_down: {name: "Jog Down"}
+    pair: {name: "Pair"}
+    clear_error: {name: "Clear Error"}
+    refresh: {name: "Refresh"}
+
+binary_sensor:
+  - platform: mylifter
+    moving: {name: "Moving"}
+    connected: {name: "Connected"}
+    paired: {name: "Paired"}
+
+text_sensor:
+  - platform: mylifter
+    status: {name: "Status"}
+    lifter: 1
+    error: {name: "Lifter 1 Error"}
+  - platform: mylifter                 # lifter 2
+    lifter: 2
+    error: {name: "Lifter 2 Error"}
+
+sensor:
+  - platform: mylifter
+    lifter: 1
+    position: {name: "Lifter 1 Position"}
+    load: {name: "Lifter 1 Load"}
+  - platform: mylifter                 # lifter 2
+    lifter: 2
+    position: {name: "Lifter 2 Position"}
+    load: {name: "Lifter 2 Load"}
